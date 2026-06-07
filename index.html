@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecodeLabs | Build The Future</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS VARIABLES (2025 Palette) ===== */
+    :root {
+      --mocha: #A5856E;
+      --mocha-dark: #7a5f4e;
+      --blue: #A0D4E0;
+      --blue-dark: #6bb8ca;
+      --grey: #F2F0EA;
+      --dark: #2b2420;
+      --white: #ffffff;
+      --nav-h: 64px;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.10);
+    }
+
+    /* ===== RESET ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--grey);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+    img { max-width: 100%; display: block; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ===== PAGE GRID ===== */
+    .page-grid {
+      display: grid;
+      grid-template-rows: var(--nav-h) 1fr auto;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER / NAV ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(242,240,234,0.90);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(165,133,110,0.15);
+      height: var(--nav-h);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 100%;
+    }
+    .logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--mocha-dark);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--blue-dark); }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--dark);
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--mocha);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--mocha-dark); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      background: var(--mocha);
+      color: var(--white) !important;
+      padding: 0.5rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 600 !important;
+      transition: background 0.2s, transform 0.15s !important;
+    }
+    .nav-cta:hover { background: var(--mocha-dark) !important; transform: translateY(-1px); }
+    .nav-cta::after { display: none !important; }
+
+    /* Hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+      background: none;
+      border: none;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--dark);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* Mobile nav drawer */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: var(--nav-h);
+      left: 0; right: 0;
+      background: var(--grey);
+      border-bottom: 1px solid rgba(165,133,110,0.2);
+      padding: 1.5rem;
+      z-index: 99;
+      flex-direction: column;
+      gap: 1.2rem;
+      animation: slideDown 0.25s ease;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a {
+      font-size: 1rem;
+      font-weight: 500;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(165,133,110,0.1);
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== MAIN ===== */
+    main { width: 100%; }
+
+    /* ===== HERO ===== */
+    .hero {
+      background: linear-gradient(135deg, #e8e2d9 0%, #d4eaf0 100%);
+      padding: 5rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--mocha);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      line-height: 1.1;
+      color: var(--dark);
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--mocha-dark);
+    }
+    .hero p {
+      margin-top: 1.2rem;
+      font-size: clamp(1rem, 2.5vw, 1.15rem);
+      color: #5a4f48;
+      line-height: 1.7;
+      max-width: 520px;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.8rem;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--mocha);
+      color: #fff;
+      padding: 0.8rem 2rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(165,133,110,0.35);
+    }
+    .btn-primary:hover {
+      background: var(--mocha-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(165,133,110,0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--mocha-dark);
+      padding: 0.8rem 2rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 2px solid var(--mocha);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover {
+      background: var(--mocha);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      animation: fadeUp 0.8s 0.2s ease both;
+    }
+    .hero-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 420px;
+    }
+    .hero-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .avatar {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--mocha), var(--blue-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .hero-card-header div p:first-child {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .hero-card-header div p:last-child {
+      font-size: 0.8rem;
+      color: #888;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+    }
+    .stat-box {
+      background: var(--grey);
+      border-radius: 10px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--mocha-dark);
+    }
+    .stat-box .label {
+      font-size: 0.72rem;
+      color: #777;
+      margin-top: 2px;
+    }
+    .progress-section { margin-top: 1.2rem; }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      color: #555;
+    }
+    .progress-bar {
+      height: 8px;
+      background: #e8e2d9;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.6rem;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--mocha), var(--blue-dark));
+      animation: fillBar 1.5s ease both;
+    }
+    @keyframes fillBar {
+      from { width: 0%; }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== SECTION WRAPPER ===== */
+    .section {
+      padding: 4rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--mocha);
+      margin-bottom: 0.5rem;
+    }
+    .section-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      line-height: 1.2;
+      color: var(--dark);
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: 1rem;
+      color: #6a5f58;
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-bg {
+      background: linear-gradient(180deg, var(--grey) 0%, #e0eff5 100%);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 1.8rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s, box-shadow 0.25s;
+      border-top: 3px solid transparent;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+      border-top-color: var(--mocha);
+    }
+    .feature-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--mocha), var(--blue-dark));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: #6a5f58;
+      line-height: 1.6;
+    }
+
+    /* ===== CONTENT GRID SECTION ===== */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .content-card {
+      background: #fff;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s;
+    }
+    .content-card:hover { transform: translateY(-3px); }
+    .content-card-img {
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .cc-blue  { background: linear-gradient(135deg, #c9e9f0, #a0d4e0); }
+    .cc-mocha { background: linear-gradient(135deg, #e8d8cc, #c9a990); }
+    .cc-grey  { background: linear-gradient(135deg, #e8e2d9, #d0c9bf); }
+    .content-card-body { padding: 1.2rem; }
+    .content-card-body .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--mocha);
+      margin-bottom: 0.4rem;
+    }
+    .content-card-body h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+    }
+    .content-card-body p {
+      font-size: 0.85rem;
+      color: #6a5f58;
+      line-height: 1.5;
+    }
+    .content-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1.2rem;
+      border-top: 1px solid #f0ebe5;
+      font-size: 0.8rem;
+      color: #888;
+    }
+    .read-more {
+      color: var(--mocha-dark);
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+    .read-more:hover { color: var(--mocha); }
+
+    /* ===== SIDEBAR LAYOUT ===== */
+    .sidebar-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .side-panel {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      align-self: start;
+    }
+    .side-panel h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--grey);
+    }
+    .side-list { list-style: none; }
+    .side-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid #f5f2ee;
+      font-size: 0.88rem;
+    }
+    .side-list li:last-child { border-bottom: none; }
+    .side-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--mocha);
+      flex-shrink: 0;
+    }
+    .side-dot.blue { background: var(--blue-dark); }
+
+    /* ===== NEWSLETTER ===== */
+    .newsletter-bg { background: linear-gradient(135deg, var(--mocha-dark), #5a4035); }
+    .newsletter-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 3rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: center;
+    }
+    .newsletter-inner h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      color: #fff;
+      line-height: 1.2;
+    }
+    .newsletter-inner p {
+      color: rgba(255,255,255,0.75);
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+    .newsletter-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .newsletter-form input {
+      padding: 0.85rem 1.2rem;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      font-family: 'Roboto', sans-serif;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+    .newsletter-form input::placeholder { color: rgba(255,255,255,0.6); }
+    .newsletter-form input:focus { background: rgba(255,255,255,0.22); }
+    .newsletter-form button {
+      background: var(--blue);
+      color: var(--dark);
+      border: none;
+      padding: 0.85rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .newsletter-form button:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+    /* success message */
+    .success-msg {
+      display: none;
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,0.75);
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .footer-brand .logo { color: #fff; font-size: 1.1rem; }
+    .footer-brand .logo span { color: var(--blue); }
+    .footer-brand p {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      margin-top: 0.75rem;
+      max-width: 280px;
+    }
+    .footer-col h4 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+    .footer-col ul a {
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+    .footer-col ul a:hover { color: var(--blue); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.4);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ===== BACK TO TOP ===== */
+    .back-to-top {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 44px; height: 44px;
+      background: var(--mocha);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(165,133,110,0.5);
+      transition: background 0.2s, transform 0.15s;
+      z-index: 200;
+    }
+    .back-to-top.visible { display: flex; }
+    .back-to-top:hover { background: var(--mocha-dark); transform: translateY(-2px); }
+
+    /* ===== THEME TOGGLE ===== */
+    .theme-toggle {
+      background: none;
+      border: 1.5px solid rgba(165,133,110,0.4);
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.2s;
+    }
+    .theme-toggle:hover { border-color: var(--mocha); }
+
+    /* ===== DARK MODE ===== */
+    body.dark {
+      --grey: #1e1a17;
+      --dark: #f2ede8;
+      background: #1e1a17;
+      color: #f2ede8;
+    }
+    body.dark header { background: rgba(30,26,23,0.92); border-color: rgba(165,133,110,0.2); }
+    body.dark .hero { background: linear-gradient(135deg, #2d2420 0%, #1a2e35 100%); }
+    body.dark .feature-card,
+    body.dark .content-card,
+    body.dark .hero-card,
+    body.dark .side-panel { background: #2d2825; }
+    body.dark .stat-box { background: #3a3330; }
+    body.dark .progress-bar { background: #3a3330; }
+    body.dark .features-bg { background: linear-gradient(180deg, #1e1a17 0%, #1a2535 100%); }
+    body.dark .nav-links a { color: #e0d9d3; }
+    body.dark .footer-col ul a { color: rgba(255,255,255,0.6); }
+    body.dark .content-card-footer { border-color: rgba(255,255,255,0.08); }
+    body.dark .side-list li { border-color: rgba(255,255,255,0.07); }
+
+    /* ===== TABLET (768px+) ===== */
+    @media (min-width: 768px) {
+      .hero { grid-template-columns: 1fr 1fr; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: repeat(2, 1fr); }
+      .sidebar-layout { grid-template-columns: 1fr 300px; }
+      .footer-inner { grid-template-columns: 1.5fr 1fr 1fr; }
+      .newsletter-inner { grid-template-columns: 1fr 1fr; }
+      .newsletter-form { flex-direction: row; }
+      .newsletter-form input { flex: 1; }
+    }
+
+    /* ===== DESKTOP (1024px+) ===== */
+    @media (min-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(3, 1fr); }
+      .content-grid { grid-template-columns: repeat(3, 1fr); }
+      .hamburger { display: none !important; }
+      .nav-links { display: flex !important; }
+    }
+
+    /* ===== MOBILE NAV LOGIC ===== */
+    @media (max-width: 1023px) {
+      .hamburger { display: flex; }
+      .nav-links { display: none; }
+    }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- HEADER -->
+  <header>
+    <nav>
+      <a href="#" class="logo">Decode<span>Labs</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#explore">Explore</a></li>
+        <li><a href="#resources">Resources</a></li>
+        <li><a href="#newsletter" class="nav-cta">Get Started</a></li>
+      </ul>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙 Dark</button>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- MOBILE NAV DRAWER -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    <a href="#features" class="mobile-link">Features</a>
+    <a href="#explore" class="mobile-link">Explore</a>
+    <a href="#resources" class="mobile-link">Resources</a>
+    <a href="#newsletter" class="mobile-link">Get Started →</a>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div>
+        <span class="hero-badge">🚀 Batch 2026 · DecodeLabs</span>
+        <h1 id="hero-heading">Build The <em>Future</em> Of Digital Craft</h1>
+        <p>Step into the role of a Full Stack Developer. Master responsive frontend design using HTML, CSS, and JavaScript — no frameworks, pure craft.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Start Building</button>
+          <button class="btn-outline" onclick="document.getElementById('explore').scrollIntoView({behavior:'smooth'})">Explore Projects</button>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card" role="complementary" aria-label="Intern progress dashboard">
+          <div class="hero-card-header">
+            <div class="avatar" aria-hidden="true">DL</div>
+            <div>
+              <p>Your Dashboard</p>
+              <p>Full Stack Intern</p>
+            </div>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="num">6</div><div class="label">Steps</div></div>
+            <div class="stat-box"><div class="num">3</div><div class="label">Pillars</div></div>
+            <div class="stat-box"><div class="num">1</div><div class="label">Project</div></div>
+          </div>
+          <div class="progress-section">
+            <div class="progress-label"><span>HTML5 Semantics</span><span>90%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+            <div class="progress-label"><span>CSS Responsive</span><span>75%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+            <div class="progress-label"><span>JavaScript Logic</span><span>60%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features-bg" id="features" aria-labelledby="feat-heading">
+      <div class="section">
+        <p class="section-tag">The Toolkit</p>
+        <h2 class="section-title" id="feat-heading">Your Raw Materials</h2>
+        <p class="section-sub">No frameworks. Master the fundamentals first. Every great developer starts here.</p>
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">🏗️</div>
+            <h3>HTML5: The Infrastructure</h3>
+            <p>Semantic landmarks and structural meaning. Not just divs — the right element for the right job. Foundation of accessibility and SEO.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">🎨</div>
+            <h3>CSS3: The Skin</h3>
+            <p>Responsive styling using Grid, Flexbox, and Container Queries. Mobile-first strategy with fluid typography using <code>clamp()</code>.</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-icon" aria-hidden="true">⚙️</div>
+            <h3>JavaScript: The Logic</h3>
+            <p>Basic state management and interactive functionality. Toggle menus, form validation, scroll events — pure vanilla power.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENT GRID + SIDEBAR -->
+    <section class="section" id="explore" aria-labelledby="explore-heading">
+      <p class="section-tag">The Roadmap</p>
+      <h2 class="section-title" id="explore-heading">Execution Steps</h2>
+      <p class="section-sub">Six structured phases to take you from idea to a polished, accessible, responsive interface.</p>
+      <div class="sidebar-layout">
+        <div class="content-grid">
+          <article class="content-card reveal">
+            <div class="content-card-img cc-blue" aria-hidden="true">🔍</div>
+            <div class="content-card-body">
+              <p class="tag">Step 1 &amp; 2</p>
+              <h4>Discovery &amp; Wireframe</h4>
+              <p>Define "How Might We" statements. Create grayscale, mobile-first wireframes using Visily, Balsamiq, or pen &amp; paper.</p>
+            </div>
+            <div class="content-card-footer">
+              <span>Pillar 1: Strategy</span>
+              <span class="read-more" tabindex="0" role="button" aria-label="Learn more about Discovery">Learn more →</span>
+            </div>
+          </article>
+          <article class="content-card reveal">
+            <div class="content-card-img cc-mocha" aria-hidden="true">🏛️</div>
+            <div class="content-card-body">
+              <p class="tag">Step 3 &amp; 4</p>
+              <h4>Semantics &amp; Style</h4>
+              <p>Build HTML landmarks, then apply CSS Grid/Flex with the 2025 colour palette. Mocha Mousse, Ethereal Blue, Moonlit Grey.</p>
+            </div>
+            <div class="content-card-footer">
+              <span>Pillar 2 &amp; 3</span>
+              <span class="read-more" tabindex="0" role="button" aria-label="Learn more about Semantics">Learn more →</span>
+            </div>
+          </article>
+          <article class="content-card reveal">
+            <div class="content-card-img cc-grey" aria-hidden="true">✅</div>
+            <div class="content-card-body">
+              <p class="tag">Step 5 &amp; 6</p>
+              <h4>Logic &amp; Audit</h4>
+              <p>Add JavaScript interactivity and state. Audit for LCP/CLS performance metrics and strict WCAG accessibility compliance.</p>
+            </div>
+            <div class="content-card-footer">
+              <span>Pillar 3: Quality</span>
+              <span class="read-more" tabindex="0" role="button" aria-label="Learn more about Audit">Learn more →</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- SIDEBAR -->
+        <aside id="resources" aria-label="Resources and standards">
+          <div class="side-panel reveal">
+            <h3>Design Standards</h3>
+            <ul class="side-list">
+              <li><span class="side-dot" aria-hidden="true"></span>Semantic Integrity</li>
+              <li><span class="side-dot blue" aria-hidden="true"></span>2025 UI/UX Compliance</li>
+              <li><span class="side-dot" aria-hidden="true"></span>WCAG Accessibility</li>
+              <li><span class="side-dot blue" aria-hidden="true"></span>Mobile-First Strategy</li>
+              <li><span class="side-dot" aria-hidden="true"></span>Max 2 Font Families</li>
+            </ul>
+          </div>
+          <div class="side-panel reveal" style="margin-top:1.5rem">
+            <h3>Breakpoints</h3>
+            <ul class="side-list">
+              <li><span class="side-dot" aria-hidden="true"></span>Mobile: &lt; 768px</li>
+              <li><span class="side-dot blue" aria-hidden="true"></span>Tablet: 768px+</li>
+              <li><span class="side-dot" aria-hidden="true"></span>Desktop: 1024px+</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- NEWSLETTER / CTA -->
+    <section class="newsletter-bg" id="newsletter" aria-labelledby="nl-heading">
+      <div class="newsletter-inner">
+        <div>
+          <h2 id="nl-heading">Ready to Earn Your Badge? 🛡️</h2>
+          <p>Complete Project 1 to unlock all future projects. Submit your GitHub repo link below.</p>
+        </div>
+        <div>
+          <div class="newsletter-form" role="form" aria-label="Submit project">
+            <input type="url" id="repoInput" placeholder="https://github.com/your-repo" aria-label="GitHub repository URL" />
+            <button type="button" onclick="handleSubmit()" aria-label="Submit project">Submit →</button>
+          </div>
+          <p class="success-msg" id="successMsg" aria-live="polite">🎉 Submitted! Your mentor will review soon.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="#" class="logo">Decode<span>Labs</span></a>
+        <p>Industrial Training Kit · Batch 2026. Empowering the next generation of full-stack developers from Greater Lucknow, India.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Program</h4>
+        <ul>
+          <li><a href="#">Project 1</a></li>
+          <li><a href="#">Project 2</a></li>
+          <li><a href="#">Project 3</a></li>
+          <li><a href="#">Leaderboard</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="mailto:decodelabs.tech@gmail.com">decodelabs.tech@gmail.com</a></li>
+          <li><a href="tel:+918933006408">+91 89330 06408</a></li>
+          <li><a href="https://www.decodelabs.tech" target="_blank" rel="noopener">www.decodelabs.tech</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 DecodeLabs · Powered by passion &amp; pure HTML/CSS/JS · No frameworks harmed 🛡️</p>
+    </div>
+  </footer>
+
+</div><!-- end page-grid -->
+
+<!-- BACK TO TOP -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<script>
+  /* ===== HAMBURGER MENU ===== */
+  const hamburger = document.getElementById('hamburger');
+  const mobileNav = document.getElementById('mobileNav');
+  hamburger.addEventListener('click', () => {
+    const open = mobileNav.classList.toggle('open');
+    hamburger.classList.toggle('open', open);
+    hamburger.setAttribute('aria-expanded', open);
+  });
+  // close on link click
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded', false);
+    });
+  });
+
+  /* ===== DARK MODE TOGGLE ===== */
+  const themeToggle = document.getElementById('themeToggle');
+  themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    themeToggle.textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark';
+  });
+
+  /* ===== SCROLL REVEAL ===== */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        e.target.style.transitionDelay = (i * 0.05) + 's';
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* ===== BACK TO TOP ===== */
+  const backToTop = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    backToTop.classList.toggle('visible', window.scrollY > 300);
+  });
+  backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+  /* ===== FORM SUBMIT ===== */
+  function handleSubmit() {
+    const input = document.getElementById('repoInput');
+    const msg = document.getElementById('successMsg');
+    if (input.value.trim()) {
+      msg.style.display = 'block';
+      input.value = '';
+      input.disabled = true;
+      setTimeout(() => { input.disabled = false; msg.style.display = 'none'; }, 5000);
+    } else {
+      input.style.outline = '2px solid #ff6b6b';
+      setTimeout(() => input.style.outline = '', 1500);
+    }
+  }
+
+  /* ===== KEYBOARD: read-more buttons ===== */
+  document.querySelectorAll('.read-more').forEach(btn => {
+    btn.addEventListener('keydown', e => { if (e.key === 'Enter') btn.click(); });
+  });
+</script>
+</body>
+</html>
